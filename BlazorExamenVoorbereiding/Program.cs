@@ -1,12 +1,22 @@
 using BlazorExamenVoorbereiding.Components;
+using BlazorExamenVoorbereiding.DataContext;
+using BlazorExamenVoorbereiding.Extensions;
+using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
+builder.Services.AddDBService(builder.Configuration);
+builder.Services.AddAuthenticationAndAuthorizationServices(builder.Configuration);
+builder.Services.AddRequiredMudServices();
+builder.Services.AddLocalizationServices();
+builder.Services.AddClients(builder.Configuration);
+builder.Services.AddApplicationSevice();
 
 var app = builder.Build();
+
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())

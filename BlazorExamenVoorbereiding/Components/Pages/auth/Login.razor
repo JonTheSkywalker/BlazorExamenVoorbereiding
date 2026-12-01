@@ -1,0 +1,135 @@
+@page "/login"
+@using BlazorExamenVoorbereiding.Services
+@using Microsoft.AspNetCore.Components.Authorization
+
+@inject IUserService UserService
+@inject AuthenticationStateProvider AuthStateProvider
+@inject NavigationManager Navigation
+@rendermode InteractiveServer
+
+<PageTitle>@(mode == "f2a" ? "Verificatiecode" : "Inloggen")</PageTitle>
+
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-body">
+
+            @if (_success)
+            {
+                <div class="auth-alert auth-alert-success" role="status">
+                    Account aangemaakt! Je kunt nu inloggen.
+                </div>
+            }
+
+            @if (mode == "login")
+            {
+                <p class="auth-title">Welkom terug</p>
+                <p class="auth-subtitle">Log in met je account om verder te gaan.</p>
+
+                <div class="auth-field">
+                    <label class="auth-label" for="login-email">E-mailadres</label>
+                    <input id="login-email"
+                           class="auth-input"
+                           type="email"
+                           placeholder="jij@voorbeeld.nl"
+                           @bind="_loginCommand.Email"
+                           @bind:event="oninput"
+                           autocomplete="email" />
+                </div>
+
+                <div class="auth-field">
+                    <label class="auth-label" for="login-password">Wachtwoord</label>
+                    <div class="auth-input-wrap">
+                        <input id="login-password"
+                               class="auth-input auth-input-password"
+                               type="@(_showLoginPassword ? "text" : "password")"
+                               placeholder="••••••••"
+                               @bind="_loginCommand.Password"
+                               @bind:event="oninput"
+                               autocomplete="current-password"
+                               @onkeydown="HandleLoginKeyDown" />
+                        <button type="button"
+                                class="auth-eye-btn"
+                                tabindex="-1"
+                                aria-label="@(_showLoginPassword ? "Wachtwoord verbergen" : "Wachtwoord tonen")"
+                                title="@(_showLoginPassword ? "Wachtwoord verbergen" : "Wachtwoord tonen")"
+                                @onclick="ToggleLoginPassword">
+                        @if (_showLoginPassword)
+                        {
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                                <line x1="1" y1="1" x2="23" y2="23" />
+                            </svg>
+                        }
+                        else
+                        {
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                <circle cx="12" cy="12" r="3" />
+                            </svg>
+                        }
+                        </button>
+                    </div>
+                </div>
+
+                <button class="auth-btn" @onclick="HandleLogin" disabled="@_isLoading">
+                    @if (_isLoading)
+                    {
+                        <span class="auth-spinner"></span>
+                    }
+                    Inloggen
+                </button>
+
+                <p class="auth-footer-note">
+                    Nog geen account?
+                    <button class="auth-link-btn" @onclick="GoToRegister">Maak er één aan</button>
+                </p>
+
+                <p class="auth-footer-note">
+                    Wachtwoord vergeten?
+                    <button class="auth-link-btn" @onclick="GoToForgotPassword">Reset je wachtwoord</button>
+                </p>
+
+            }
+            else if (mode == "f2a")
+            {
+                <p class="auth-title">Verificatiecode</p>
+                <p class="auth-subtitle">Vul de 6-cijferige code in om verder te gaan.</p>
+
+                <div class="auth-field">
+                    <label class="auth-label" for="login-2fa">Code</label>
+                    <input id="login-2fa"
+                           class="auth-input auth-input-code"
+                           type="text"
+                           inputmode="numeric"
+                           pattern="[0-9]*"
+                           maxlength="6"
+                           placeholder="000000"
+                           @bind="_loginCommand.TwoFactorCode"
+                           @bind:event="oninput"
+                           autocomplete="one-time-code"
+                           @onkeydown="@(async e => { if (e.Key == "Enter") await Handle2FACode(); })" />
+                </div>
+
+                <button class="auth-btn" @onclick="Handle2FACode" disabled="@_isLoading">
+                    @if (_isLoading)
+                    {
+                        <span class="auth-spinner"></span>
+                    }
+                    Bevestigen
+
+
+                </button>
+
+                <p class="auth-footer-note">
+                    terug naar login
+                    <button class="auth-link-btn" @onclick="EnterLoginMode">Login</button>
+                </p>
+
+
+            }
+
+        </div>
+    </div>
+</div> 
+
+                

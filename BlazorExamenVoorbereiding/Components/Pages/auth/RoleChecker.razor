@@ -1,0 +1,114 @@
+﻿@using System.Security.Claims
+@using BlazorExamenVoorbereiding.Services
+@using Microsoft.AspNetCore.Components.Authorization
+@using MudBlazor
+@inject IUserService UserService
+@inject IRoleService RoleService
+
+@inject ISnackbar Snackbar
+@inject NavigationManager NavigationManager
+@inject AuthenticationStateProvider AuthStateProvider
+@implements IDisposable
+
+@code {
+    [Parameter]
+    public string RoleName { get; set; } = string.Empty;
+
+    // cancelled on dispose, so a check that is still running stops once the page is gone
+    private readonly CancellationTokenSource _cts = new();
+    private bool _isChecking;
+
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender || _isChecking)
+        {
+            return;
+        }
+
+        _isChecking = true;
+
+        try
+        {
+            var userEmail = await GetCurrentUserEmailAsync();
+
+            if (_cts.IsCancellationRequested)
+            {
+                return;
+            }
+
+            if (string.IsNullOrEmpty(userEmail))
+            {
+                Deny("You must be logged in to access this page.");
+                return;
+            }
+
+            await CheckRoleValidation(RoleName, userEmail);
+        }
+        finally
+        {
+            _isChecking = false;
+        }
+    }
+
+    //shows the error and sends the user home, unless the component is already disposed
+    private void Deny(string message)
+    {
+        if (_cts.IsCancellationRequested)
+        {
+            return;
+        }
+
+        Snackbar.Add(message, Severity.Error);
+        NavigationManager.NavigateTo("/");
+    }
+
+    public void Dispose()
+    {
+        _cts.Cancel();
+        _cts.Dispose();
+    }
+
+    private async Task<string?> GetCurrentUserEmailAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+        if (user.Identity?.IsAuthenticated == true)
+        {
+            var userEmailClaim = user.FindFirst(ClaimTypes.Email);
+
+            if (userEmailClaim != null)
+            {
+                return userEmailClaim.Value;
+            }
+        }
+
+        return null;
+    }
+
+    private async Task CheckRoleValidation(string roleName, string userEmail)
+    {
+        var userResult = await UserService.GetUserByEmail(userEmail);
+
+        if (userResult == null)
+        {
+            Deny("Error occurred while fetching user information.");
+            return;
+        }
+
+        var roleResult = await RoleService.ReadByName(roleName);
+
+        if (_cts.IsCancellationRequested)
+        {
+            return;
+        }
+
+        if (roleResult == null)
+        {
+            Deny("Error occurred while fetching role information.");
+            return;
+        }
+
+    }
+}

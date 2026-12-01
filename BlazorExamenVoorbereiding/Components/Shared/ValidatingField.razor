@@ -1,0 +1,49 @@
+@typeparam T
+
+@if (HasValue)
+{
+    <div class="password-strength mt-2">
+        <MudText Typo="Typo.caption" Color="@GetStrengthColor()">
+             sterkte: @GetStrengthText() (@GetStrengthPercentage()%)
+        </MudText>
+        <MudProgressLinear Value="@GetStrengthPercentage()"
+                           Color="@GetStrengthColor()"
+                           Size="Size.Small"
+                           Class="mt-1" />
+    </div>
+}
+
+<MudCollapse Expanded="HasValue">
+    <div class="password-requirements mt-2">
+        <MudText Style="color:var(--auth-text, #F5F5F5)" Typo="Typo.caption">Wachtwoord vereisten:</MudText>
+        <div class="requirements-list">
+            @foreach (var requirement in ValidationRules)
+            {
+                <MudText Typo="Typo.caption" Color="@(requirement.IsValid ? Color.Success : Color.Default)">
+                    <MudIcon Icon="@(requirement.IsValid ? Icons.Material.Filled.Check : Icons.Material.Filled.Close)" Size="Size.Small" />
+                    @requirement.Description
+                </MudText>
+            }
+        </div>
+    </div>
+</MudCollapse>
+<style>
+    .password-requirements {
+        background-color: rgba(255, 255, 255, 0.05);
+        padding: 10px;
+        border-radius: 5px;
+    }
+
+    .requirements-list ::deep .mud-typography {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin: 2px 0;
+    }
+
+    .password-strength {
+        background-color: rgba(255, 255, 255, 0.05);
+        padding: 8px;
+        border-radius: 5px;
+    }
+</style>

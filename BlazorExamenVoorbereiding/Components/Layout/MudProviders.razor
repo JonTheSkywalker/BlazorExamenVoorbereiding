@@ -1,0 +1,39 @@
+﻿@using BlazorExamenVoorbereiding.Services
+@* Moet interactief renderen, anders kunnen dialogs en snackbars niet getoond worden. *@
+@inject ThemeService ThemeService
+@implements IDisposable
+
+<MudThemeProvider Theme="DorbTheme" IsDarkMode="ThemeService.IsDarkMode" />
+<MudPopoverProvider />
+<MudDialogProvider />
+<MudSnackbarProvider />
+
+@code {
+    //the dark background colours match the dark colours in app.css
+    private static readonly MudTheme DorbTheme = new()
+    {
+        PaletteDark = new PaletteDark
+        {
+            Background = "#161314",
+            BackgroundGray = "#1b1718",
+            Surface = "#1f1b1c",
+            AppbarBackground = "#1f1b1c",
+            DrawerBackground = "#1f1b1c",
+        }
+    };
+
+    protected override void OnInitialized()
+    {
+        ThemeService.ThemeChanged += OnThemeChanged;
+    }
+
+    private void OnThemeChanged()
+    {
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    public void Dispose()
+    {
+        ThemeService.ThemeChanged -= OnThemeChanged;
+    }
+}
