@@ -1,0 +1,29 @@
+Inloggen:
+Als gebruiker wil ik dat ik kan inloggen in de applicatie zodat ik de applicatie kan bereiken met mijn toegegeven functionaliteiten.
+Acceptatiecriteria:      
+* [ ] Inloggen met email.   
+* [ ] Wachtwoord togglebaar.   
+* [ ] Wachtwoord eisen benoemdt op de pagina.   
+* [ ] 2FA met mailtje van een code.
+
+Registeren:
+Als gebruiker wil ik kunnen registeren zodat ik een account aankanmaken zodat ik toegang kan krijgen tot de applicatie.
+Acceptatiecriteria:
+* [ ] Na het aanmelden krijg je een mailtje om te verifiëren of het ingevulde email wel van jou is, daarna krijg je toegang tot de applicatie./
+* [ ] Na het aanmelden moet je wachten totdat je toegelaten wordt tot de applicatie, zodra dit gebeurt is krijg je een mailtje en krijg je toegang tot de applicatie.
+Invulvelden:
+* [ ] Naam   
+* [ ] Email(Uniek)   
+* [ ] Woonplaats   
+* [ ] Rol   
+* [ ] Telefoonnummer(Uniek)   
+* [ ] Geboortedatum
+* [ ] Wachtwoord met wachtwoord format verificatie
+* [ ] Herhaal wachtwoord voor het correct invoeren van je wachtwoord.
+
+Wachtwoord vergeten:
+Als gebruiker wil ik de mogelijkheid hebben om op de knop wachtwoord vergeten te drukken zodat ik op een pagina kom waar ik mijn wachtwoord kan veranderen.
+Acceptatiecriteria:
+* [ ] Na het invullen van gegevens moet je een mailtje krijgen met een code.   
+* [ ] Twee keer je wachtwoord invullen met controle.   
+* [ ] Code invoeren om te controleren of het account van jou is.
